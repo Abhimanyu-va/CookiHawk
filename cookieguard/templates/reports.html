@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Incident Reports{% endblock %}
+{% block page_title %}Incident Report Generator{% endblock %}
+{% block page_subtitle %}Compile and download PDF security reports with executive summary, findings, coverage, and OWASP mapping{% endblock %}
+
+{% block content %}
+<div class="cg-card mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <h2 class="h5 text-white fw-bold mb-1">CookieGuard Security &amp; Incident Report (PDF)</h2>
+            <div class="small text-secondary">
+                Includes executive summary, Red Team simulation results, Blue Team risk classification,
+                Purple Team coverage &amp; FPR, cookie audit posture, remediation steps, and OWASP Top 10 mappings.
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <button id="refreshPreviewBtn" class="btn btn-sm btn-outline-cyan">
+                <i class="bi bi-arrow-clockwise me-1"></i>Refresh Preview
+            </button>
+            <a href="/api/reports/download" class="btn btn-cyan">
+                <i class="bi bi-file-earmark-arrow-down-fill me-1"></i>Download PDF Report
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="cg-card h-100">
+            <h3 class="h6 text-white fw-semibold mb-3">Executive Summary &amp; Posture Preview</h3>
+            <div id="reportSummaryBox" class="small text-secondary">Loading report preview...</div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="cg-card h-100">
+            <h3 class="h6 text-white fw-semibold mb-3">Relevant OWASP Security Categories</h3>
+            <ul id="reportOwaspList" class="small text-light ps-3 mb-0"></ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/reports.js') }}"></script>
+{% endblock %}

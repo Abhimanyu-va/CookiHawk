@@ -1,0 +1,3 @@
+"""
+CookieGuard Defensive Security Package
+"""

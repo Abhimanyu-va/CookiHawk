@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}Overview Dashboard{% endblock %}
+{% block page_title %}Security Operations Overview{% endblock %}
+{% block page_subtitle %}Real-time session posture, synthetic attack telemetry, and risk analytics{% endblock %}
+
+{% block content %}
+<!-- Top KPI Row -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="cg-kpi-card">
+            <div class="cg-kpi-label">
+                <span>Active Sessions</span>
+                <i class="bi bi-laptop text-info"></i>
+            </div>
+            <div id="kpiActiveSessions" class="cg-kpi-value">{{ metrics.active_sessions }}</div>
+            <div class="cg-kpi-sub">Authenticated app sessions</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="cg-kpi-card">
+            <div class="cg-kpi-label">
+                <span>Suspicious</span>
+                <i class="bi bi-eye-fill text-warning"></i>
+            </div>
+            <div id="kpiSuspiciousSessions" class="cg-kpi-value text-warning">{{ metrics.suspicious_sessions }}</div>
+            <div class="cg-kpi-sub">Risk score &ge; 25</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="cg-kpi-card">
+            <div class="cg-kpi-label">
+                <span>Security Alerts</span>
+                <i class="bi bi-exclamation-octagon-fill text-danger"></i>
+            </div>
+            <div id="kpiSecurityAlerts" class="cg-kpi-value text-danger">{{ metrics.security_alerts }}</div>
+            <div class="cg-kpi-sub">Open / investigating</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="cg-kpi-card">
+            <div class="cg-kpi-label">
+                <span>Simulated Attacks</span>
+                <i class="bi bi-crosshair text-info"></i>
+            </div>
+            <div id="kpiSimulatedAttacks" class="cg-kpi-value">{{ metrics.simulated_attacks }}</div>
+            <div class="cg-kpi-sub">Synthetic lab executions</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="cg-kpi-card">
+            <div class="cg-kpi-label">
+                <span>Blocked Sessions</span>
+                <i class="bi bi-shield-slash-fill text-danger"></i>
+            </div>
+            <div id="kpiBlockedSessions" class="cg-kpi-value">{{ metrics.blocked_sessions }}</div>
+            <div class="cg-kpi-sub">App &amp; simulated blocks</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="cg-kpi-card">
+            <div class="cg-kpi-label">
+                <span>Security Score</span>
+                <i class="bi bi-award-fill text-success"></i>
+            </div>
+            <div id="kpiSecurityScore" class="cg-kpi-value text-success">{{ metrics.overall_security_score }}<span class="fs-6 text-secondary">/100</span></div>
+            <div class="cg-kpi-sub">Coverage &amp; rule posture</div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-7">
+        <div class="cg-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h2 class="h6 mb-0 text-white fw-semibold">Real-Time Security Activity Timeline</h2>
+                    <div class="small text-secondary">Risk score progression across recent APPLICATION and SIMULATED events</div>
+                </div>
+                <button id="refreshDashboardBtn" class="btn btn-sm btn-outline-cyan">
+                    <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+                </button>
+            </div>
+            <div style="height: 260px;">
+                <canvas id="timelineChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="cg-card h-100">
+            <div class="mb-3">
+                <h2 class="h6 mb-0 text-white fw-semibold">Attack Distribution</h2>
+                <div class="small text-secondary">Breakdown of synthetic Red Team scenarios logged</div>
+            </div>
+            <div style="height: 260px;">
+                <canvas id="attackDistChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Risk Analytics & Animated Event Feed -->
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="cg-card h-100">
+            <div class="mb-3">
+                <h2 class="h6 mb-0 text-white fw-semibold">Session Risk Analytics</h2>
+                <div class="small text-secondary">Event distribution across Blue Team risk tiers (0–100)</div>
+            </div>
+            <div style="height: 250px;">
+                <canvas id="riskAnalyticsChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="cg-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h2 class="h6 mb-0 text-white fw-semibold">Live Security Event Feed</h2>
+                    <div class="small text-secondary">Clearly separated APPLICATION vs SIMULATED telemetry</div>
+                </div>
+                <a href="{{ url_for('pages.logs') }}" class="btn btn-sm btn-outline-secondary text-light">
+                    Open SIEM Logs <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+            <div id="liveEventFeed" style="max-height: 270px; overflow-y: auto;">
+                {% for ev in metrics.recent_events %}
+                <div class="cg-feed-item">
+                    <div class="d-flex justify-content-between align-items-center mb-1 flex-wrap gap-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="mono text-info">{{ ev.event_uid }}</span>
+                            {% if ev.event_source == 'SIMULATED' %}
+                            <span class="cg-badge cg-source-sim">SIMULATED</span>
+                            {% else %}
+                            <span class="cg-badge cg-source-app">APPLICATION</span>
+                            {% endif %}
+                            <span class="fw-semibold text-white small">{{ ev.event_type }}</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="mono small text-secondary">Risk {{ ev.risk_score }}</span>
+                            <span class="cg-badge cg-sev-{{ ev.severity|lower }}">{{ ev.severity }}</span>
+                        </div>
+                    </div>
+                    <div class="small text-secondary d-flex justify-content-between">
+                        <span>User: <strong class="text-light">{{ ev.username }}</strong> &bull; Action: {{ ev.action_taken }}</span>
+                        <span class="mono text-muted">{{ ev.timestamp }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

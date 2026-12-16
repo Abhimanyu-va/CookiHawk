@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Blue Team Detection{% endblock %}
+{% block page_title %}Blue Team – Detection &amp; Risk Scoring Engine{% endblock %}
+{% block page_subtitle %}Configure rule-based session anomaly detectors, risk weights (0–100), and test live scoring reasons{% endblock %}
+
+{% block content %}
+<!-- Risk Scoring Tiers -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="cg-kpi-card">
+            <div class="cg-kpi-label"><span>Low Risk</span><span class="cg-badge cg-sev-low">0–24</span></div>
+            <div class="small text-secondary">Normal or minor telemetry drift. Allowed and logged.</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="cg-kpi-card">
+            <div class="cg-kpi-label"><span>Medium Risk</span><span class="cg-badge cg-sev-medium">25–49</span></div>
+            <div class="small text-secondary">Moderate anomaly. Alert emitted &amp; session monitored.</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="cg-kpi-card">
+            <div class="cg-kpi-label"><span>High Risk</span><span class="cg-badge cg-sev-high">50–74</span></div>
+            <div class="small text-secondary">High-confidence threat. Step-up authentication required.</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="cg-kpi-card">
+            <div class="cg-kpi-label"><span>Critical Risk</span><span class="cg-badge cg-sev-critical">75–100</span></div>
+            <div class="small text-secondary">Active attack indicator. Session automatically blocked.</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <!-- Configurable Detection Rules -->
+    <div class="col-lg-8">
+        <div class="cg-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h2 class="h6 mb-0 text-white fw-semibold">Rule-Based Detection Matrix</h2>
+                    <div class="small text-secondary">Toggle rules on/off or tune risk weights; changes immediately affect Red &amp; Purple Team evaluations.</div>
+                </div>
+            </div>
+            <div class="cg-table-wrap">
+                <table class="cg-table">
+                    <thead>
+                        <tr>
+                            <th>Enabled</th>
+                            <th>Detection Rule</th>
+                            <th>Category</th>
+                            <th>Severity</th>
+                            <th>Risk Weight</th>
+                        </tr>
+                    </thead>
+                    <tbody id="blueRulesBody">
+                        <tr><td colspan="5" class="text-center text-secondary py-4">Loading detection rules...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactive Risk Sandbox -->
+    <div class="col-lg-4">
+        <div class="cg-card h-100">
+            <h2 class="h6 text-white fw-semibold mb-1">Interactive Risk Score Evaluator</h2>
+            <p class="small text-secondary mb-3">Test how the Blue Team engine scores and explains combined session signals.</p>
+
+            <form id="blueEvalForm" class="vstack gap-2">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="evalIpChange">
+                    <label class="form-check-label small" for="evalIpChange">Unexpected IP Address Change</label>
+                </div>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="evalUaChange">
+                    <label class="form-check-label small" for="evalUaChange">User-Agent Fingerprint Change</label>
+                </div>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="evalInvalidId">
+                    <label class="form-check-label small" for="evalInvalidId">Invalid / Tampered Session ID</label>
+                </div>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="evalExpired">
+                    <label class="form-check-label small" for="evalExpired">Expired Session Reuse</label>
+                </div>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="evalSuspiciousAuth">
+                    <label class="form-check-label small" for="evalSuspiciousAuth">Suspicious Auth / Impossible Travel</label>
+                </div>
+                <div class="row g-2 mt-1">
+                    <div class="col-6">
+                        <label class="form-label small text-secondary">Concurrent Sessions</label>
+                        <input type="number" id="evalConcurrent" class="form-control form-control-sm" value="1" min="1" max="20">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small text-secondary">Requests / Min</label>
+                        <input type="number" id="evalRpm" class="form-control form-control-sm" value="10" min="1" max="500">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-cyan btn-sm mt-2">
+                    <i class="bi bi-radar me-1"></i>Evaluate Risk Score
+                </button>
+            </form>
+
+            <div id="blueEvalOutput" class="mt-3 p-3 rounded bg-dark border border-secondary d-none">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small text-secondary">Calculated Risk:</span>
+                    <span id="evalScoreBadge" class="cg-badge cg-sev-low">0 / 100</span>
+                </div>
+                <div class="small text-secondary mb-2">Action: <strong id="evalActionText" class="text-white">--</strong></div>
+                <div class="small fw-semibold text-info mb-1">Score Breakdown Reasons:</div>
+                <ul id="evalReasonsList" class="small text-secondary ps-3 mb-0"></ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/blue_team.js') }}"></script>
+{% endblock %}

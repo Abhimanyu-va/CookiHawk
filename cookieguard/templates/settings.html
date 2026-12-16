@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block page_title %}Platform &amp; Security Policy Settings{% endblock %}
+{% block page_subtitle %}Configure risk classification thresholds, session lifetime, rate limiting, and cookie flags{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="cg-card">
+            <h2 class="h6 text-white fw-semibold mb-3">Detection Thresholds &amp; Session Controls</h2>
+            <form id="settingsForm" class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label small text-secondary">Low Risk Max (0–N)</label>
+                    <input type="number" id="setLowMax" class="form-control form-control-sm" min="5" max="40">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small text-secondary">Medium Risk Max</label>
+                    <input type="number" id="setMedMax" class="form-control form-control-sm" min="25" max="70">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small text-secondary">High Risk Max</label>
+                    <input type="number" id="setHighMax" class="form-control form-control-sm" min="50" max="95">
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label small text-secondary">Auto-Block Risk Threshold</label>
+                    <input type="number" id="setAutoBlock" class="form-control form-control-sm" min="50" max="100">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small text-secondary">Max Concurrent Sessions</label>
+                    <input type="number" id="setMaxConcurrent" class="form-control form-control-sm" min="1" max="20">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small text-secondary">Abnormal Req / Min</label>
+                    <input type="number" id="setAbnormalRpm" class="form-control form-control-sm" min="10" max="1000">
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label small text-secondary">Auth Rate Limit Attempts</label>
+                    <input type="number" id="setRateAttempts" class="form-control form-control-sm" min="2" max="20">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small text-secondary">Rate Limit Window (sec)</label>
+                    <input type="number" id="setRateWindow" class="form-control form-control-sm" min="30" max="3600">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small text-secondary">Session Lifetime (min)</label>
+                    <input type="number" id="setSessionLife" class="form-control form-control-sm" min="5" max="1440">
+                </div>
+
+                <div class="col-12 pt-2">
+                    <h3 class="h6 text-white fw-semibold mb-2">Application Cookie Audit Profile</h3>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small text-secondary">HttpOnly Flag</label>
+                    <select id="setCookieHttpOnly" class="form-select form-select-sm">
+                        <option value="1">Enabled (Recommended)</option>
+                        <option value="0">Disabled (Insecure)</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small text-secondary">Secure Flag</label>
+                    <select id="setCookieSecure" class="form-select form-select-sm">
+                        <option value="0">Disabled (Local HTTP 127.0.0.1)</option>
+                        <option value="1">Enabled (HTTPS Production)</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small text-secondary">SameSite Attribute</label>
+                    <select id="setCookieSameSite" class="form-select form-select-sm">
+                        <option value="Lax">Lax</option>
+                        <option value="Strict">Strict</option>
+                        <option value="None">None</option>
+                    </select>
+                </div>
+
+                <div class="col-12 mt-3">
+                    <button type="submit" class="btn btn-cyan">
+                        <i class="bi bi-save me-1"></i>Save Configuration
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="cg-card h-100">
+            <h2 class="h6 text-white fw-semibold mb-2">Environment &amp; Isolation Posture</h2>
+            <div class="small text-secondary vstack gap-2">
+                <div><strong class="text-light">Application:</strong> CookieGuard v{{ app_version }}</div>
+                <div><strong class="text-light">Project Author:</strong> {{ app_author }}</div>
+                <div><strong class="text-light">Default Binding:</strong> <code class="text-info">127.0.0.1:5000</code> (Localhost only)</div>
+                <div><strong class="text-light">Database:</strong> SQLite (Parameterized queries)</div>
+                <div><strong class="text-light">Simulation Isolation:</strong> Synthetic mock tokens only; zero real browser cookie collection or external targeting.</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/settings.js') }}"></script>
+{% endblock %}

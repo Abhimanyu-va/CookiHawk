@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Red Team Lab{% endblock %}
+{% block page_title %}Red Team – Attack Simulation Lab{% endblock %}
+{% block page_subtitle %}Isolated synthetic session attack scenarios using mock tokens exclusively{% endblock %}
+
+{% block content %}
+<div class="alert border border-info bg-dark text-light d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
+    <div class="small">
+        <i class="bi bi-shield-check text-info me-2"></i>
+        <strong>Safety Isolation Guarantee:</strong> All simulations run strictly locally using ephemeral
+        <code class="text-info">mock_tok_...</code> identifiers and synthetic telemetry. Real browser cookies and external hosts are never touched.
+    </div>
+    <span class="cg-badge cg-source-sim">SIMULATED LAB</span>
+</div>
+
+<div class="row g-3 mb-4">
+    <!-- Scenario Selector Cards -->
+    <div class="col-lg-5">
+        <div class="cg-card h-100">
+            <h2 class="h6 text-white fw-semibold mb-3">Attack Scenarios (8)</h2>
+            <div id="scenarioList" class="vstack gap-2">
+                <div class="text-secondary small">Loading scenarios...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Scenario Inspector & Animated Visualization -->
+    <div class="col-lg-7">
+        <div class="cg-card h-100">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+                <div>
+                    <span id="activeOwaspBadge" class="cg-badge cg-source-sim mb-2">OWASP</span>
+                    <h2 id="activeScenarioTitle" class="h5 text-white fw-bold mb-1">Select a Scenario</h2>
+                </div>
+                <button id="runSimulationBtn" class="btn btn-cyan" disabled>
+                    <i class="bi bi-play-fill me-1"></i>Run Simulation
+                </button>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <div class="p-3 rounded bg-dark border border-secondary h-100">
+                        <div class="small text-info fw-semibold mb-1">Attack Description</div>
+                        <div id="activeAttackDesc" class="small text-light">--</div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="p-3 rounded bg-dark border border-secondary h-100">
+                        <div class="small text-info fw-semibold mb-1">Security Concept</div>
+                        <div id="activeSecurityConcept" class="small text-light">--</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Animated Attack Flow -->
+            <div class="mb-3">
+                <div class="small text-secondary fw-semibold mb-2">Animated Attack &amp; Detection Flow</div>
+                <div id="attackFlowTrack" class="cg-flow-track">
+                    <div class="text-secondary small">Select a scenario and click Run Simulation to animate telemetry.</div>
+                </div>
+            </div>
+
+            <!-- Simulation Output -->
+            <div id="simulationResultPanel" class="d-none">
+                <hr class="border-secondary my-3">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <div class="p-2 px-3 rounded bg-dark border border-secondary">
+                            <div class="small text-secondary">Expected vs Actual</div>
+                            <div id="expectedVsActual" class="fw-bold mt-1">--</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-2 px-3 rounded bg-dark border border-secondary">
+                            <div class="small text-secondary">Severity &amp; Risk Score</div>
+                            <div id="simSeverityScore" class="mt-1">--</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-2 px-3 rounded bg-dark border border-secondary">
+                            <div class="small text-secondary">Mock Token &amp; Action</div>
+                            <div id="simMockAction" class="small mono text-info mt-1">--</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-3 rounded bg-dark border border-secondary mb-3">
+                    <div class="small text-info fw-semibold mb-1">Generated Synthetic Security Event</div>
+                    <div id="simGeneratedEvent" class="small text-light">--</div>
+                </div>
+
+                <div class="p-3 rounded bg-dark border border-secondary">
+                    <div class="small text-success fw-semibold mb-1">Mitigation Recommendations</div>
+                    <ul id="simMitigations" class="small text-secondary ps-3 mb-0"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Simulation Runs -->
+<div class="cg-card">
+    <h2 class="h6 text-white fw-semibold mb-3">Recent Synthetic Simulation Executions</h2>
+    <div class="cg-table-wrap">
+        <table class="cg-table">
+            <thead>
+                <tr>
+                    <th>Run ID</th>
+                    <th>Scenario</th>
+                    <th>Expected</th>
+                    <th>Actual</th>
+                    <th>Severity</th>
+                    <th>Risk Score</th>
+                    <th>Response (ms)</th>
+                    <th>Timestamp</th>
+                </tr>
+            </thead>
+            <tbody id="simHistoryBody">
+                <tr><td colspan="8" class="text-center text-secondary py-3">Loading history...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/red_team.js') }}"></script>
+{% endblock %}

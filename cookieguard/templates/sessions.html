@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Active Sessions{% endblock %}
+{% block page_title %}Active Sessions &amp; Lifecycle Control{% endblock %}
+{% block page_subtitle %}Monitor real application sessions, rotate cryptographic IDs, revoke individual devices, or terminate all{% endblock %}
+
+{% block content %}
+<div class="cg-card mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+        <div>
+            <h2 class="h6 mb-0 text-white fw-semibold">Authenticated Application Sessions</h2>
+            <div class="small text-secondary">Strictly isolated from Red Team synthetic sessions. Raw tokens are never exposed.</div>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <button id="rotateCurrentSessionBtn" class="btn btn-sm btn-cyan">
+                <i class="bi bi-arrow-repeat me-1"></i>Rotate Current Session ID
+            </button>
+            <button id="logoutAllDevicesBtn" class="btn btn-sm btn-outline-danger">
+                <i class="bi bi-shield-x me-1"></i>Logout All Devices
+            </button>
+        </div>
+    </div>
+
+    <div class="cg-table-wrap">
+        <table class="cg-table">
+            <thead>
+                <tr>
+                    <th>Masked Session Ref</th>
+                    <th>User</th>
+                    <th>Source IP &amp; Geo</th>
+                    <th>User-Agent</th>
+                    <th>Status</th>
+                    <th>Risk</th>
+                    <th>Rotations</th>
+                    <th>Expires (UTC)</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="sessionsTableBody">
+                <tr><td colspan="9" class="text-center text-secondary py-4">Loading sessions...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/sessions.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Purple Team Validation{% endblock %}
+{% block page_title %}Purple Team – Security Validation &amp; Coverage{% endblock %}
+{% block page_subtitle %}Compare simulated attacks vs defensive detections, false positive rates, and before/after remediation posture{% endblock %}
+
+{% block content %}
+<!-- Validation KPIs -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="cg-kpi-card">
+            <div class="cg-kpi-label"><span>Scenarios</span><i class="bi bi-collection text-info"></i></div>
+            <div id="ptTotal" class="cg-kpi-value">--</div>
+            <div class="cg-kpi-sub">Total executed</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="cg-kpi-card">
+            <div class="cg-kpi-label"><span>Detected</span><i class="bi bi-check-circle-fill text-success"></i></div>
+            <div id="ptDetected" class="cg-kpi-value text-success">--</div>
+            <div class="cg-kpi-sub">Successfully caught</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="cg-kpi-card">
+            <div class="cg-kpi-label"><span>Missed</span><i class="bi bi-x-octagon-fill text-danger"></i></div>
+            <div id="ptMissed" class="cg-kpi-value text-danger">--</div>
+            <div class="cg-kpi-sub">Coverage gaps</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="cg-kpi-card">
+            <div class="cg-kpi-label"><span>Coverage</span><i class="bi bi-pie-chart-fill text-info"></i></div>
+            <div id="ptCoverage" class="cg-kpi-value text-info">--%</div>
+            <div class="cg-kpi-sub">Attack detection rate</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="cg-kpi-card">
+            <div class="cg-kpi-label"><span>False Positive</span><i class="bi bi-activity text-warning"></i></div>
+            <div id="ptFpr" class="cg-kpi-value">--%</div>
+            <div id="ptFprSub" class="cg-kpi-sub">On labelled normal events</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="cg-kpi-card">
+            <div class="cg-kpi-label"><span>Avg Latency</span><i class="bi bi-stopwatch text-info"></i></div>
+            <div id="ptLatency" class="cg-kpi-value">-- ms</div>
+            <div class="cg-kpi-sub">Detection response time</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <!-- Before vs After Remediation Comparison -->
+    <div class="col-lg-6">
+        <div class="cg-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h2 class="h6 mb-0 text-white fw-semibold">Before &amp; After Remediation Comparison</h2>
+                    <div class="small text-secondary">Detection coverage and cookie hardening score progression</div>
+                </div>
+                <button id="rerunPurpleBtn" class="btn btn-sm btn-outline-cyan">
+                    <i class="bi bi-arrow-repeat me-1"></i>Re-Validate
+                </button>
+            </div>
+            <div style="height: 230px;" class="mb-3">
+                <canvas id="purpleBeforeAfterChart"></canvas>
+            </div>
+            <div id="beforeAfterCards" class="row g-2 small"></div>
+        </div>
+    </div>
+
+    <!-- Live Detection Rule Toggles -->
+    <div class="col-lg-6">
+        <div class="cg-card h-100">
+            <h2 class="h6 mb-1 text-white fw-semibold">Interactive Rule Coverage Controls</h2>
+            <p class="small text-secondary mb-3">Toggle Blue Team rules on/off to observe immediate changes in detection coverage and missed attacks.</p>
+            <div id="ptRuleToggles" class="vstack gap-2"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Scenario Validation Matrix -->
+<div class="cg-card mb-4">
+    <h2 class="h6 text-white fw-semibold mb-3">Attack Scenario vs Defensive Detection Matrix</h2>
+    <div class="cg-table-wrap">
+        <table class="cg-table">
+            <thead>
+                <tr>
+                    <th>Scenario</th>
+                    <th>Outcome</th>
+                    <th>Expected Severity</th>
+                    <th>Actual Severity</th>
+                    <th>Risk Score</th>
+                    <th>Triggered Rules</th>
+                    <th>Latency</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="ptScenarioMatrixBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Labelled Normal Events (FPR Audit) -->
+<div class="cg-card">
+    <h2 class="h6 text-white fw-semibold mb-2">Labelled Normal Baseline Events (False Positive Rate Check)</h2>
+    <div class="small text-secondary mb-3">Validates that benign session traffic is not misclassified as an attack (risk score &lt; 25).</div>
+    <div id="ptNormalList" class="row g-2"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/purple_team.js') }}"></script>
+{% endblock %}

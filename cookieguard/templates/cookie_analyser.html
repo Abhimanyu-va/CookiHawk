@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Cookie Security Analyser{% endblock %}
+{% block page_title %}Cookie Security Analyser{% endblock %}
+{% block page_subtitle %}Self-audit of CookieGuard's issued cookies (HttpOnly, Secure, SameSite, Expiration, Domain, Path){% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+    <!-- Live Application Cookie Posture -->
+    <div class="col-lg-8">
+        <div class="cg-card h-100">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+                <div class="d-flex align-items-center gap-3">
+                    <div id="cookieGradeBadge" class="cg-grade-badge cg-sev-low">--</div>
+                    <div>
+                        <h2 class="h5 mb-1 text-white fw-bold">Live Application Cookie Audit</h2>
+                        <div class="small text-secondary">
+                            Cookie: <code id="cookieNameLabel" class="text-info">cookieguard_session</code> &bull;
+                            Score: <strong id="cookieScoreLabel" class="text-white">--</strong>/100
+                        </div>
+                    </div>
+                </div>
+                <button id="recheckCookieBtn" class="btn btn-sm btn-outline-cyan">
+                    <i class="bi bi-shield-check me-1"></i>Re-Audit Live Cookie
+                </button>
+            </div>
+
+            <div class="cg-table-wrap mb-4">
+                <table class="cg-table">
+                    <thead>
+                        <tr>
+                            <th>Attribute</th>
+                            <th>Configured Value</th>
+                            <th>Status</th>
+                            <th>Points</th>
+                            <th>Security Explanation &amp; Remediation</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cookieChecksBody">
+                        <tr><td colspan="5" class="text-center text-secondary py-4">Auditing application cookies...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div>
+                <h3 class="h6 text-white fw-semibold mb-2">Observed Cookies in Current Request (Redacted)</h3>
+                <div class="small text-muted mb-2">Raw session tokens are never displayed or logged.</div>
+                <div id="observedCookiesList" class="d-flex flex-wrap gap-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactive Policy Simulator & Remediation Lab -->
+    <div class="col-lg-4">
+        <div class="cg-card h-100">
+            <h2 class="h6 text-white fw-semibold mb-1">Cookie Hardening Simulator</h2>
+            <p class="small text-secondary mb-3">Adjust cookie flags below to preview grade changes and OWASP remediation guidance.</p>
+
+            <form id="cookiePolicySimForm" class="vstack gap-3">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="simHttpOnly" checked>
+                    <label class="form-check-label small" for="simHttpOnly">HttpOnly (Blocks JS <code>document.cookie</code>)</label>
+                </div>
+
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="simSecure" checked>
+                    <label class="form-check-label small" for="simSecure">Secure (HTTPS / TLS Transport Only)</label>
+                </div>
+
+                <div>
+                    <label class="form-label small text-secondary">SameSite Policy</label>
+                    <select id="simSameSite" class="form-select form-select-sm">
+                        <option value="Strict">Strict (Maximum CSRF protection)</option>
+                        <option value="Lax" selected>Lax (Balanced usability + CSRF defense)</option>
+                        <option value="None">None (Cross-site permitted — high risk)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="form-label small text-secondary">Expiration Lifetime (Minutes)</label>
+                    <input type="number" id="simLifetime" class="form-control form-control-sm" value="60" min="1" max="10080">
+                </div>
+
+                <div>
+                    <label class="form-label small text-secondary">Domain Scope (Blank = Host-Only)</label>
+                    <input type="text" id="simDomain" class="form-control form-control-sm" placeholder="Leave blank for Host-Only">
+                </div>
+
+                <div>
+                    <label class="form-label small text-secondary">Path Scope</label>
+                    <input type="text" id="simPath" class="form-control form-control-sm" value="/">
+                </div>
+
+                <button type="submit" class="btn btn-cyan btn-sm w-100">
+                    <i class="bi bi-calculator me-1"></i>Calculate Simulated Grade
+                </button>
+            </form>
+
+            <hr class="border-secondary my-3">
+            <div id="simPolicyResult" class="d-none">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small text-secondary">Simulated Grade:</span>
+                    <span id="simGradeOutput" class="cg-badge cg-sev-low fs-6">A (100/100)</span>
+                </div>
+                <div class="small fw-semibold text-white mb-1">Recommendations:</div>
+                <ul id="simRecommendations" class="small text-secondary ps-3 mb-0"></ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/cookie_analyser.js') }}"></script>
+{% endblock %}

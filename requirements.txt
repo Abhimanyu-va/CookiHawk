@@ -1,0 +1,5 @@
+Flask>=3.1.0,<4.0
+Werkzeug>=3.1.0,<4.0
+python-dotenv>=1.0.1
+fpdf2>=2.8.1
+pytest>=8.3.0

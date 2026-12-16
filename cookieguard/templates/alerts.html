@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Security Alerts{% endblock %}
+{% block page_title %}Security Alerts &amp; Incident Triage{% endblock %}
+{% block page_subtitle %}Investigate, resolve, or dismiss alerts raised across APPLICATION and SIMULATED sessions{% endblock %}
+
+{% block content %}
+<div class="cg-card mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div class="d-flex gap-2 flex-wrap">
+            <select id="alertFilterStatus" class="form-select form-select-sm" style="width:150px;">
+                <option value="all">All Statuses</option>
+                <option value="open">Open</option>
+                <option value="investigating">Investigating</option>
+                <option value="resolved">Resolved</option>
+                <option value="dismissed">Dismissed</option>
+            </select>
+            <select id="alertFilterSeverity" class="form-select form-select-sm" style="width:150px;">
+                <option value="all">All Severities</option>
+                <option value="Critical">Critical</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+            </select>
+            <select id="alertFilterSource" class="form-select form-select-sm" style="width:160px;">
+                <option value="ALL">All Sources</option>
+                <option value="APPLICATION">APPLICATION</option>
+                <option value="SIMULATED">SIMULATED</option>
+            </select>
+        </div>
+        <button id="refreshAlertsBtn" class="btn btn-sm btn-outline-cyan">
+            <i class="bi bi-arrow-clockwise me-1"></i>Refresh Alerts
+        </button>
+    </div>
+
+    <div class="cg-table-wrap">
+        <table class="cg-table">
+            <thead>
+                <tr>
+                    <th>Alert ID</th>
+                    <th>Source</th>
+                    <th>Title &amp; Reason</th>
+                    <th>User / Masked Ref</th>
+                    <th>Severity</th>
+                    <th>Risk</th>
+                    <th>Status</th>
+                    <th>Triage</th>
+                </tr>
+            </thead>
+            <tbody id="alertsTableBody">
+                <tr><td colspan="8" class="text-center text-secondary py-4">Loading alerts...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/alerts.js') }}"></script>
+{% endblock %}
